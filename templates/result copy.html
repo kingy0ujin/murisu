@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>상품 리뷰 분석 결과</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts-wordcloud@2.0.0/dist/echarts-wordcloud.min.js"></script>
+  <style>
+    body {
+      font-family: 'Apple SD Gothic Neo', '맑은 고딕', sans-serif;
+      background: linear-gradient(to bottom, #111, #222);
+      color: #eee;
+      margin: 0;
+    }
+    .section {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 40px;
+      box-sizing: border-box;
+      position: relative;
+    }
+    .black-section {
+      background-color: black;
+      color: white;
+    }
+    .white-section {
+      background-color: white;
+      color: black;
+    }
+
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 20px;
+      background-color: black;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1000;
+    }
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+    }
+    h1 {
+      font-size: 28px;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+
+
+    .product-info-container {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 60px;
+      margin-top: 170px;
+      margin-left: 150px
+    }
+    .product-info-container img {
+      width: 400px;
+      height: 400px;
+      text-align:center;
+      display:table;
+      border-radius: 20px;
+    }
+
+
+    .product-info-text span.strong {
+      font-size: 30px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    .product-info-text span.weak{
+      font-size: 25px;
+      color: #666;
+      margin-bottom: 30px;
+    }
+
+    .product-info-text {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;  /* 항목들(상품명-가격-평점) 사이의 간격 */
+    }
+
+    .product-info-text .info-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;  /* 한 항목 내 라벨과 값 사이의 간격 */
+    }
+
+    @keyframes fadeUp {
+      0% {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .info-appear {
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards;
+    }
+
+    @keyframes zoomIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.8);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* 기본 상태 */
+    .chart-container {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.8s ease-out;
+      margin-top: 150px;
+    }
+
+    /* 스크롤로 진입하면 등장 */
+    .chart-container.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .bar-chart {
+      margin-top: 50px !important; 
+      margin-bottom: 200px;
+    }
+
+    .section-title-bg {
+      position: absolute;
+      left: 40px;
+      font-size: 120px;
+      font-weight: 900;
+      font-family: 'Apple SD Gothic Neo', sans-serif;
+      z-index: 1;
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
+}
+
+.white-section .section-title-bg {
+  color: rgba(0, 0, 0, 0.119);  /* 흰 배경용 */
+  top: 0px;
+}
+
+.black-section .section-title-bg {
+  color: rgba(255, 255, 255, 0.301);  /* 검정 배경용 */
+  top: 0px;
+}
+
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="logo">MURISU</div>
+  </header>
+  <!--상품 정보-->
+  <div class="section white-section">
+    <h1 class="section-title-bg">INFO</h1>
+    {% if goods_info %}
+      <div class="product-info-container" data-aos="fade-up"  data-aos-delay="100">
+          {% if goods_info[2] %}
+            <img src="{{ goods_info[2] }}" alt="상품 이미지" width="300" height="300">
+          {% endif %}
+          <div class="product-info-text">
+            <div class="info-group info-appear" style="animation-delay: 0.3s;">
+              <span class="strong">상품명</span>
+              <span class="weak">{{ goods_info[0] }}</span>
+            </div>
+            <div class="info-group info-appear" style="animation-delay: 0.6s;">
+              <span class="strong">가격</span>
+              <span class="weak">{{ goods_info[1] }}</span>
+            </div>
+            <div class="info-group info-appear" style="animation-delay: 0.9s;">
+              <span class="strong">별점</span>
+              <span class="weak">{{ goods_info[3] }}</span>
+            </div>
+          </div>
+      </div>
+    <!--모든 상품 정보가 수집이 되지 않았을때 안내 멘트-->
+    {% else %}
+      <p>상품 정보를 불러오지 못했습니다.</p>
+    {% endif %}
+  </div>
+<!--결과 그래프-->
+  <!--결과 그래프-->
+<div class="section black-section">
+  <h1 class="section-title-bg">ANALYZE</h1>
+  <!-- 원형 차트 -->
+    <div class="chart-container" style="animation-delay: 0.3s;">
+      <div id="chart1" style="width: 600px; height: 600px;"></div>
+    </div>
+  <!-- 막대 차트 -->
+    <div class="bar-chart chart-container" style="animation-delay: 0.8s;">
+      <div id="chart2" style="width: 900px; height: 500px;"></div>
+    </div>
+</div>
+<div class="section white-section">
+  <h1 class="section-title-bg">KEYWORDS</h1>
+  <div class="chart-container" style="animation-delay: 1.3s;">
+    <div id="wordcloud" style="width: 600px; height: 600px;"></div>
+  </div>
+</div>
+
+  <script>
+    // 차트 그리기
+    window.onload = function () {
+      // Pie Chart
+      var chart1 = echarts.init(document.getElementById('chart1'));
+      var chart1Option = {
+        backgroundColor: '#000000',
+        tooltip: {
+           trigger: 'item',
+        },
+        legend: {
+          orient: 'vertical',
+          right: 10,
+          top: 'center',
+          textStyle: { 
+            color: '#eee',
+            fontSize: 16 }
+        },
+        color: ['#1a65a7', '#F44336'],
+        series: [
+          {
+            name: '전체 리뷰 감정',
+            type: 'pie',
+            radius: '50%',
+            data: [
+              { value: {{ model_result.overall.positive }}, name: '긍정' },
+              { value: {{ model_result.overall.negative }}, name: '부정' }
+            ],
+            emphasis: {
+              itemStyle: {
+                shadowBlur: 10,
+                shadowOffsetX: 0,
+                shadowColor: 'rgba(0, 0, 0, 0.5)'
+              }
+            },
+            label: {
+              show: true,
+              fontSize: 18,       // 텍스트 크기 키우기
+            },
+          }
+        ]
+      };
+      chart1.setOption(chart1Option);
+
+      // Bar Chart
+      const aspects = {{ model_result['aspects'] | tojson }};
+      const attributes = Object.keys(aspects);
+      const positiveData = attributes.map(attr => aspects[attr].positive);
+      const negativeData = attributes.map(attr => aspects[attr].negative);
+
+      var chart2 = echarts.init(document.getElementById('chart2'));
+      var chart2Option = {
+        backgroundColor: '#000000',
+        tooltip: { 
+          trigger: 'axis',
+          axisPointer: { type: 'shadow' } 
+        },
+        legend: {
+          data: ['긍정', '부정'],
+          textStyle: { 
+            color: '#eee',
+            fontSize: 16 
+          },
+          orient: 'horizontal',
+          top: 'top',     
+          left: 'center',   
+        },
+        grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+        xAxis: { type: 'value', 
+                  axisLabel: {
+                    color: '#aaa', 
+                    fontSize: 16 },
+                },
+        yAxis: {
+          type: 'category',
+          data: attributes,
+          axisLabel: { 
+            color: '#aaa',
+            fontSize: 16  
+          },
+        },
+        series: [
+          {
+            name: '긍정',
+            type: 'bar',
+            stack: 'total',
+            label: { show: true, color: '#eee' },
+            emphasis: { focus: 'series' },
+            data: positiveData,
+            itemStyle: { color: '#1a65a7' },
+          },
+          {
+            name: '부정',
+            type: 'bar',
+            stack: 'total',
+            label: { show: true, color: '#eee' },
+            emphasis: { focus: 'series' },
+            data: negativeData,
+            itemStyle: { color: '#F44336' },
+          }
+        ]
+      };
+      chart2.setOption(chart2Option);
+
+      // Scroll 애니메이션
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, { threshold: 0.1 });
+
+      document.querySelectorAll('.chart-container').forEach(el => observer.observe(el));
+    };
+    // wordcloud
+    fetch('/static/wordcloud_data.json')
+    .then(res => res.json())
+    .then(data => {
+    if (!Array.isArray(data) || data.length === 0) {
+      document.getElementById('wordcloud').innerHTML = '<p style="text-align:center; color:#666; padding-top:40px;">키워드 데이터를 생성하지 못했습니다.</p>';
+      return;
+    }
+
+    // 중요도 순으로 내림차순 정렬
+    data.sort((a, b) => b.value - a.value);
+
+    // value 크기에 따라 색상 진하기 조정 (진한 검정 ~ 연한 회색)
+    const maxVal = data[0].value;
+    const minVal = data[data.length - 1].value;
+
+    data = data.map(word => {
+      const intensity = (word.value - minVal) / (maxVal - minVal);  // 0 ~ 1
+      const grayLevel = 255 - Math.round(intensity * 180);  // 75 ~ 255 (밝기)
+      return {
+        ...word,
+        textStyle: {
+          color: `rgb(${grayLevel}, ${grayLevel}, ${grayLevel})`
+        }
+      };
+    });
+
+    const chart3 = echarts.init(document.getElementById('wordcloud'));
+
+    const chart3Option = {
+      tooltip: { show: true },
+      series: [{
+        type: 'wordCloud',
+        shape: "circle",
+        keepAspect: false,
+        gridSize: 4,
+        sizeRange: [10, 100],
+        rotationRange: [0, 0],
+        layoutAnimation: true,
+        textStyle: {
+          fontFamily: 'Nanum Gothic'
+        },
+        data: data
+      }]
+    };
+
+  chart3.setOption(chart3Option);
+  
+  });
+
+  </script>
+
+</body>
+</html>

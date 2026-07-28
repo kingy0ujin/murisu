@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>상품 리뷰 분석 결과</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+  <style>
+ body {
+  font-family: 'Apple SD Gothic Neo', '맑은 고딕', sans-serif;
+  background: linear-gradient(to bottom, #111, #222);
+  color: #eee;
+  margin: 0;
+}
+.header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 20px;
+      background-color: black;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1000;
+    }
+.logo {
+      font-size: 24px;
+      font-weight: bold;
+    }
+h1 {
+  font-size: 28px;
+  color: #fff;
+  margin-bottom: 16px;
+}
+
+.product-section {
+  padding-top: 100px;
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+}
+
+.product-info-container {
+  display: flex;
+  gap: 40px;
+  background-color: #1b1b1b;
+  border-radius: 12px;
+  padding: 30px;
+  box-shadow: 0 0 15px rgba(0,0,0,0.3);
+  max-width: 800px;
+}
+
+.product-info-container img {
+  border-radius: 10px;
+  border: 1px solid #444;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+  width: 300px;
+  height: 300px;
+  text-align:center;
+  display:table;
+}
+
+.product-info-text {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.product-info-text span {
+  font-size: 18px;
+  color: #ccc;
+}
+
+.product-info-text span.strong {
+  font-weight: bold;
+  color: #fff;
+  font-size: 20px;
+}
+
+
+.analysis-section {
+  margin-top: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 80px;
+}
+
+.chart-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 90%;
+  max-width: 1000px;
+  gap: 40px;
+  background-color: #1e1e1e;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 0 12px rgba(0,0,0,0.4);
+  transition: transform 0.3s ease;
+}
+
+.chart-row:hover {
+  transform: translateY(-5px);
+}
+
+.chart-description {
+  flex: 1;
+  font-size: 22px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.chart-container {
+  flex: 2;
+  min-width: 300px;
+}
+
+
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="logo">MURISU</div>
+  </header>
+  <!--상품 정보-->
+  <div class="product-section">
+    <h1 class="description">상품 정보</h1>
+    {% if goods_info %}
+      <div class="product-info-container" data-aos="fade-up"  data-aos-delay="100">
+          {% if goods_info[2] %}
+            <img src="{{ goods_info[2] }}" alt="상품 이미지" width="300" height="300">
+          {% endif %}
+        <div class="product-info-text">
+          <span class="strong">상품명</span><span>{{ goods_info[0] }}</span>
+          <span class="strong">가격</span><span>{{ goods_info[1] }}</span>
+          <span class="strong">별점</span><span>{{ goods_info[3] }}</span>
+          <!--<li><strong>전체 리뷰 수:</strong> {{ goods_info[4] }}</li>
+          <li><strong>수집된 리뷰 수:</strong> {{ reviews | length }}</li>-->
+        </div>
+      </div>
+    {% else %}
+      <p>상품 정보를 불러오지 못했습니다.</p>
+    {% endif %}
+  </div>
+<!--결과 그래프-->
+  <!--결과 그래프-->
+<div class="analysis-section">
+  <!-- 원형 차트 -->
+  <div class="chart-row">
+    <div class="chart-description">전체 리뷰 긍정/부정 비율</div>
+    <div class="chart-container" id="chart-container1">
+      <div id="chart1" style="width: 500px; height: 300px;"></div>
+    </div>
+  </div>
+
+  <!-- 막대 차트 -->
+  <div class="chart-row">
+    <div class="chart-description">속성별 긍정/부정 분석</div>
+    <div class="chart-container" id="chart-container2">
+      <div id="chart2" style="width: 500px; height: 400px;"></div>
+    </div>
+  </div>
+</div>
+
+
+  <script>
+    // 차트 그리기
+    window.onload = function () {
+      // Pie Chart
+      var chart1 = echarts.init(document.getElementById('chart1'));
+      var chart1Option = {
+        backgroundColor: '#000000',
+        tooltip: { trigger: 'item' },
+        legend: {
+          orient: 'vertical',
+          right: 10,
+          textStyle: { color: '#eee' }
+        },
+        color: ['#1a65a7', '#F44336'],
+        series: [
+          {
+            name: '리뷰 감정',
+            type: 'pie',
+            radius: '50%',
+            data: [
+              { value: {{ model_result.overall.positive }}, name: '긍정' },
+              { value: {{ model_result.overall.negative }}, name: '부정' }
+            ],
+            emphasis: {
+              itemStyle: {
+                shadowBlur: 10,
+                shadowOffsetX: 0,
+                shadowColor: 'rgba(0, 0, 0, 0.5)'
+              }
+            }
+          }
+        ]
+      };
+      chart1.setOption(chart1Option);
+
+      // Bar Chart
+      const aspects = {{ model_result['aspects'] | tojson }};
+      const attributes = Object.keys(aspects);
+      const positiveData = attributes.map(attr => aspects[attr].positive);
+      const negativeData = attributes.map(attr => aspects[attr].negative);
+
+      var chart2 = echarts.init(document.getElementById('chart2'));
+      var chart2Option = {
+        backgroundColor: '#000000',
+        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+        legend: {
+          data: ['긍정', '부정'],
+          textStyle: { color: '#eee' }
+        },
+        grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+        xAxis: { type: 'value', axisLabel: { color: '#aaa' } },
+        yAxis: {
+          type: 'category',
+          data: attributes,
+          axisLabel: { color: '#aaa' }
+        },
+        series: [
+          {
+            name: '긍정',
+            type: 'bar',
+            stack: 'total',
+            label: { show: true, color: '#eee' },
+            emphasis: { focus: 'series' },
+            data: positiveData,
+            itemStyle: { color: '#1a65a7' },
+          },
+          {
+            name: '부정',
+            type: 'bar',
+            stack: 'total',
+            label: { show: true, color: '#eee' },
+            emphasis: { focus: 'series' },
+            data: negativeData,
+            itemStyle: { color: '#F44336' },
+          }
+        ]
+      };
+      chart2.setOption(chart2Option);
+
+      // Scroll 애니메이션
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, { threshold: 0.1 });
+
+      document.querySelectorAll('.chart-container').forEach(el => observer.observe(el));
+    };
+  </script>
+
+</body>
+</html>

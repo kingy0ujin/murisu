@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MURISU</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+    }
+    .section {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 40px;
+      box-sizing: border-box;
+    }
+    .black-section {
+      background-color: black;
+      color: white;
+    }
+    .white-section {
+      background-color: white;
+      color: black;
+    }
+
+/* 상단 배너 */
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 20px;
+      background-color: black;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1000;
+    }
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+    }
+/* 무리수 설명 */
+    .intro {
+      display: flex;
+      flex-direction: row; /* 가로 정렬 */
+      justify-content: center;
+      align-items: center;
+      gap: 80px;
+      flex-wrap: wrap;
+      max-width: 1200px;
+      margin: 0 auto;
+      text-align: left;
+    }
+
+    .intro-text {
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+    }
+    h1 {
+      font-size: 35px;
+      font-weight: bold;
+      margin-bottom: 30px;
+    }
+
+    .highlight-text span.strong {
+      font-weight: bold;
+      color: #fff;
+      font-size: 25px;
+    }
+    .highlight-text span {
+      font-weight: normal;
+      color: #666;
+      font-size: 20px;
+    }
+
+
+    p {
+      font-size: 20px;
+      color: #ccc;
+      line-height: 1.6;
+      margin-top: 2px;
+    }
+    .iphone-frame {
+      width: 200px;
+      height: 450px;
+      background: white;
+      border-radius: 48px;
+      padding: 12px;
+      box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+      margin: auto;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scroll-video {
+      width: 90%;
+      height: 90%;
+      border-radius: 20px;
+      object-fit: cover;
+      position: absolute;
+      top: 51%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    /* 노치 영역 */
+    .notch {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 110px;
+      height: 20px;
+      background-color: black;
+      border-radius: 12px;
+      z-index: 10;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* 카메라 */
+    .camera {
+      width: 8px;
+      height: 8px;
+      background-color: #444;
+      border-radius: 50%;
+    }
+
+    /* 스피커 */
+    .speaker {
+      width: 40px;
+      height: 6px;
+      background-color: #333;
+      border-radius: 3px;
+    }
+
+
+/* 사용방법 */
+    .usage-container {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .usage-step {
+      background-color: #f0f0f0;
+      border-radius: 20px;
+      padding: 20px;
+      width: 180px;
+      height: 200px;
+      text-align: center;
+    }
+    .usage-step p{
+      font-size: 15px;
+      color: #666;
+      margin-bottom: 40px;
+    }
+/* 리뷰 분석 */
+    .url-box {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        margin-top: 60px;
+    } 
+      
+      .url-box form {
+        display: flex;
+        width: 100%;
+        max-width: 700px;
+        background: linear-gradient(to right, #ffffff, #f2f2f2);
+        border-radius: 48px;
+        box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+        padding: 12px 20px;
+      }
+      
+      .url-box input[type="text"] {
+        flex: 1;
+        border: none;
+        background: transparent;
+        font-size: 1.2rem;
+        padding: 14px;
+        outline: none;
+      }
+      
+      .url-box button {
+        padding: 14px 28px;
+        background: linear-gradient(135deg, #000000, #7d7d7d);
+        color: white;
+        font-weight: bold;
+        border: none;
+        border-radius: 32px;
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      
+      .url-box button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      }
+  
+/* 결과 */
+    .results img {
+      max-width: 300px;
+    }
+/* 하단 배너 */
+    footer {
+      padding: 20px;
+      text-align: center;
+      background-color: black;
+      color: white;
+    }
+
+/* 서버 연결 오류 */
+  .server-alert {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    background-color: #ff4d4f;
+    color: white;
+    text-align: center;
+    padding: 12px 0;
+    font-weight: bold;
+    z-index: 9999;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    animation: slideDown 0.5s ease;
+  }
+
+  @keyframes slideDown {
+    from { top: -50px; }
+    to { top: 0; }
+  }
+  .text-button {
+  background: none;
+  border: none;
+  color: white;  /* 필요 시 다른 색상으로 변경 */
+  font-size: 18px;
+  font-weight: bold;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 8px 12px;
+  transition: color 0.3s, transform 0.3s;
+}
+
+.text-button:hover {
+  color: #ccc;
+  transform: translateY(-2px);
+}
+
+
+  
+  </style>
+  <!-- AOS CSS: AOS를 위한 css 스타일 파일-->
+  <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+</head>
+
+
+
+<body>
+  <div id="server-alert" class="server-alert" style="display:none;">
+    ⚠️ 서버에 연결할 수 없습니다. 새로고침하거나 나중에 다시 시도해주세요.
+  </div>  
+  <header class="header">
+    <div class="logo">MURISU</div>
+  </header>
+
+  <!-- Section 1: 무리수란? -->
+  <section class="section black-section" data-aos="fade-up" >
+    <div class="intro">
+
+      <!-- 왼쪽 텍스트 -->
+      <div class="intro-text">
+        <h1>무리수란?</h1>
+        <div class="highlight-text" data-aos="fade-up"  data-aos-delay="100">
+          <span class="strong">무</span><span>신사</span>
+          <span class="strong">리</span><span>뷰 분석</span>
+          <span class="strong">수</span><span>치</span>
+        </div>
+        
+        <p data-aos="fade-up" data-aos-delay="100">혼자 읽기엔 무리인 리뷰, 무리수가 대신 읽고 분석해드려요.</p>
+      </div>
+
+      <!-- 오른쪽 영상 -->
+      <div class="iphone-frame">
+        <div class="notch">
+          <div class="speaker"></div>
+          <div class="camera"></div>
+        </div>
+        <video class="scroll-video" autoplay muted loop playsinline>
+          <source src="{{ url_for('static', filename='videos/review_scroll.mp4') }}" type="video/mp4">
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: 이용 방법 -->
+  <section class="section white-section" data-aos="fade-up">
+    <h1>무리수 이용 방법</h1>
+    <div class="usage-container">
+      <div class="usage-step" data-aos="fade-up" data-aos-delay="100">
+        <p>1. URL을 복사한다</p>
+        <img src="../static/images/url.png" width="80px" height="80px">
+      </div>
+      <div class="usage-step" data-aos="fade-up" data-aos-delay="200">
+        <p>2. 입력폼에 붙여 넣는다</p>
+        <img src="../static/images/input.png" width="110px" height="80px">
+      </div>
+      <div class="usage-step" data-aos="fade-up" data-aos-delay="300">
+        <p>3. 기다린다</p>
+        <img src="../static/images/loading.png" width="80px" height="80px">
+      </div>
+      <div class="usage-step" data-aos="fade-up" data-aos-delay="400">
+        <p>4. 결과를 확인한다</p>
+        <img src="../static/images/result.png" width="75px" height="75px">
+      </div>
+      <!--<div class="usage-step" data-aos="fade-up" data-aos-delay="500">
+        <p>5. 결과를 저장한다</p>
+        <img src="../static/images/save.png" width="75px" height="75px">
+      </div>-->
+    </div>
+  </section>
+
+  <!-- Section 3: 입력폼 -->
+  <section class="section black-section form-section">
+    <h1>지금 바로 시작해 보세요</h1>
+    
+    <div class="url-box" data-aos="zoom-in">
+      <form onsubmit="event.preventDefault(); startAnalysis();">
+        <input type="text" id="urlInput" placeholder="무신사 상품 URL을 입력하세요">
+        <button type="submit">분석 시작</button>
+      </form>
+    </div>
+    <div id="progressContainer" style="width: 80%; background: #444; border-radius: 20px; margin: 20px auto; height: 20px; display: none;">
+      <div id="progressBar" style="height: 100%; width: 0%; background: linear-gradient(90deg, #00ffcc, #007acc); border-radius: 20px; transition: width 0.5s;"></div>
+    </div>
+    <div id="loading" style="display:none;">
+      <p id="loadingMessage"></p>
+    </div>
+  </section>
+
+</body>
+<!-- AOS JS -->
+<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+
+  <script>
+    AOS.init({
+      duration: 1000, // 애니메이션 지속 시간 (ms)
+      once: true      // 한 번만 실행
+    });
+    function startAnalysis() {
+      const userUrl = document.getElementById('urlInput').value;
+      document.getElementById('progressBar').style.width = '0%';
+      document.getElementById('progressContainer').style.display = 'block';
+      document.querySelector('.url-box').style.display = "none"
+      document.getElementById('loading').style.display = 'block';
+  
+      // 분석 시작 요청
+      fetch('/start_crawling', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: `user_url=${encodeURIComponent(userUrl)}`
+      })
+      .then(() => {
+        checkStatusUntilDone();
+      });
+    }
+
+    // status 상태 확인 + 서버 상태 확인
+    function checkStatusUntilDone() {
+      document.getElementById('progressContainer').style.display = 'block';
+      let progress = 0;
+      const interval = setInterval(() => {
+        fetch('/check')
+          .then(response => {
+            if (!response.ok) {
+              throw new Error('서버 오류');
+            }
+            return response.json();
+          })
+          .then(data => {
+            if (data.status === 'collecting') {
+              document.getElementById('loadingMessage').innerText = '리뷰 수집 중입니다...';
+              progress = Math.min(progress + 10, 50)
+            } else if (data.status === 'analyzing') {
+              document.getElementById('loadingMessage').innerText = '모델이 분석 중입니다...';
+              progress = Math.min(progress + 5, 90)
+            } else if (data.status === 'done') {
+              progress = 100
+              document.getElementById('progressBar').style.width = progress + '%';
+              clearInterval(interval);
+              document.getElementById('loadingMessage').innerHTML = `
+                <a href="/result" class="text-button">
+                  결과 보기
+                </a>
+              `;
+              } else if (data.status === 'error') {
+              clearInterval(interval);
+              document.getElementById('loadingMessage').innerText = '오류가 발생했습니다. 다시 시도해주세요.';}
+              document.getElementById('progressBar').style.width = progress + '%';
+          })
+          .catch(error => {
+            clearInterval(interval);
+            document.getElementById('server-alert').style.display = 'block';
+            document.getElementById('loadingMessage').innerText = '⚠️ 서버 연결이 끊어졌습니다.';
+          });
+      }, 2000);
+    }
+
+
+
+  </script>
+  
+  <footer>
+    <p>&copy; 2025 MURISU</p>
+  </footer>
+
+    
+ 
+
+</html>
