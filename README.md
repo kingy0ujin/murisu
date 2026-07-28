@@ -31,19 +31,22 @@ flask/
 ```
 
 ## Screenshots
-아래 이미지는 나중에 추가하면 됩니다.
 
-### Main Page
+### [Main Page]
 ![Main Page 1](./assets/screenshots/main-page.png)
 ![Main Page 2](./assets/screenshots/main-page2.png)
 ![Main Page 3](./assets/screenshots/main-page3.png)
-### Analysis Result
+
+### [Loading State]
+![Loading State](./assets/screenshots/loading.png)
+
+### [Analysis Result]
 ![Analysis Result 1](./assets/screenshots/result-page.png)
 ![Analysis Result 2](./assets/screenshots/result-page2.png)
 ![Analysis Result 3](./assets/screenshots/result-page3.png)
 ![Analysis Result 4](./assets/screenshots/result-page4.png)
-### Loading State
-![Loading State](./assets/screenshots/loading.png)
+
+
 
 ## Key Files
 - `app.py`: Flask 라우팅, 상태 관리, 결과 페이지 연결
