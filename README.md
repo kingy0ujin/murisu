@@ -44,7 +44,6 @@ flask/
 ![Analysis Result 1](./assets/screenshots/result-page.png)
 ![Analysis Result 2](./assets/screenshots/result-page2.png)
 ![Analysis Result 3](./assets/screenshots/result-page3.png)
-![Analysis Result 4](./assets/screenshots/result-page4.png)
 
 
 
